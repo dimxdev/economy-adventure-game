@@ -29,6 +29,10 @@ export const ASSETS = {
     { key: 'bg_level2', path: 'bg/bg_level2_festival.webp', w: 1280, h: 720, kind: 'bg', label: 'Festival Produk Lokal' },
     { key: 'bg_level3', path: 'bg/bg_level3_dapur.webp', w: 1280, h: 720, kind: 'bg', label: 'Dapur Pak Budi' },
     { key: 'bg_level4', path: 'bg/bg_level4_petadistribusi.webp', w: 1280, h: 720, kind: 'bg', label: 'Peta Jalur Distribusi' },
+    { key: 'bg_level5', path: 'bg/bg_level5_investigasi.webp', w: 1280, h: 720, kind: 'bg', label: 'Ruang Investigasi' },
+    { key: 'bg_level6', path: 'bg/bg_level6_pasar.webp', w: 1280, h: 720, kind: 'bg', label: 'Pasar Tradisional' },
+    // opsional (PROJECT.md §10.3) — placeholder otomatis dipakai selama belum ada
+    { key: 'bg_level7', path: 'bg/bg_level7_festivalselesai.webp', w: 1280, h: 720, kind: 'bg', label: 'Festival Siap' },
     { key: 'bg_ending', path: 'bg/bg_ending_festival.webp', w: 1280, h: 720, kind: 'bg', label: 'Festival Sukses' },
   ],
 };

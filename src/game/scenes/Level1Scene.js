@@ -34,7 +34,7 @@ export class Level1Scene extends LevelScene {
     this.add
       .text(width / 2, 90, DIALOG_L1.instruksiAmati, {
         fontFamily: 'Nunito, sans-serif',
-        fontSize: '22px',
+        fontSize: '26px',
         color: '#FBF6EC',
         align: 'center',
         backgroundColor: 'rgba(74,59,42,0.55)',
@@ -55,7 +55,7 @@ export class Level1Scene extends LevelScene {
       this.add
         .text(pos.x, pos.y + 168, tokoh.nama, {
           fontFamily: 'Fredoka, sans-serif',
-          fontSize: '18px',
+          fontSize: '24px',
           color: '#FBF6EC',
         })
         .setOrigin(0.5);

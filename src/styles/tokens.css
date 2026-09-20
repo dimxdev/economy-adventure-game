@@ -49,6 +49,15 @@
   --c-canvas-bg: #2e2a24;
 }
 
+/* HP landscape (tinggi ≤ 480px): padatkan spacing supaya panel soal muat lebih banyak */
+@media (max-height: 480px) {
+  :root {
+    --space-md: 10px;
+    --space-lg: 14px;
+    --space-xl: 20px;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

@@ -25,26 +25,45 @@ export const LEVELS = [
   {
     id: 'level2',
     sceneKey: 'Level2',
-    judul: 'Tebak Profesi',
-    indikator: [INDIKATOR.MENGKLASIFIKASIKAN, INDIKATOR.MEMBERI_CONTOH],
+    judul: 'Misi Klasifikasi',
+    // sesuai mapping resmi PROJECT.md §5.1 (revisi brief klien)
+    indikator: [INDIKATOR.MENGKLASIFIKASIKAN],
   },
   {
     id: 'level3',
     sceneKey: 'Level3',
     judul: 'Petualangan Produksi',
-    indikator: [INDIKATOR.MENYIMPULKAN, INDIKATOR.MENAFSIRKAN],
+    // sesuai mapping resmi PROJECT.md §5.1 (revisi brief klien)
+    indikator: [INDIKATOR.MENJELASKAN],
   },
   {
     id: 'level4',
     sceneKey: 'Level4',
     judul: 'Jalur Distribusi',
-    indikator: [INDIKATOR.MENYIMPULKAN, INDIKATOR.MENJELASKAN, INDIKATOR.MEMBANDINGKAN],
+    // sesuai mapping resmi PROJECT.md §5.1 (revisi brief klien)
+    indikator: [INDIKATOR.MEMBANDINGKAN],
   },
-  // --- Slot Level 5 & 6 (FASE 8) — aktifkan saat detail dari klien turun ---
-  // { id: 'level5', sceneKey: 'Level5', judul: 'Studi Kasus Masalah Distribusi',
-  //   indikator: [INDIKATOR.MENJELASKAN, INDIKATOR.MENYIMPULKAN], tbd: true },
-  // { id: 'level6', sceneKey: 'Level6', judul: 'Kegiatan Konsumsi',
-  //   indikator: [INDIKATOR.MENGKLASIFIKASIKAN, INDIKATOR.MEMBERI_CONTOH], tbd: true },
+  {
+    id: 'level5',
+    sceneKey: 'Level5',
+    judul: 'Misi Detektif Distribusi',
+    // sesuai mapping resmi PROJECT.md §5.1 (revisi brief klien)
+    indikator: [INDIKATOR.MENYIMPULKAN],
+  },
+  {
+    id: 'level6',
+    sceneKey: 'Level6',
+    judul: 'Misi Pasar',
+    // sesuai mapping resmi PROJECT.md §5.1 (revisi brief klien)
+    indikator: [INDIKATOR.MERANGKUM],
+  },
+  {
+    id: 'level7',
+    sceneKey: 'Level7',
+    judul: 'Misi Akhir',
+    // Level 7 tidak punya indikator baru (PROJECT.md §5.1); pemetaan per-langkah ada di data/level7.js
+    indikator: [],
+  },
 ];
 
 /** Scene setelah semua level selesai (FASE 9). */

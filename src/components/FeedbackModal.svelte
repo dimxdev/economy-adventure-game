@@ -12,6 +12,7 @@
   function tutup() {
     const f = ui.feedback;
     ui.feedback = null;
+    ui.poinBaru = null; // badge sekali pakai
     eventBridge.emit(EV.UI_CLOSE_FEEDBACK, f);
   }
 </script>
@@ -20,6 +21,10 @@
   {@const benar = ui.feedback.benar}
   <div class="backdrop">
     <div class="card" class:benar class:salah={!benar} role="alert">
+      <!-- DESIGN.md §11.4: badge hanya untuk poin > 0 & jawaban benar; tidak pernah "+0" -->
+      {#if benar && ui.poinBaru}
+        <span class="badge-poin">+{ui.poinBaru} Poin</span>
+      {/if}
       <div class="icon" aria-hidden="true">{benar ? '⭐' : '✕'}</div>
       <p>{ui.feedback.pesan ?? (benar ? 'Hebat, itu benar!' : 'Belum tepat, ayo coba lagi.')}</p>
       <Button variant={benar ? 'primary' : 'accent'} onclick={tutup}>
@@ -40,7 +45,36 @@
     background: rgba(74, 59, 42, 0.35);
     padding: var(--space-lg);
   }
+  .badge-poin {
+    position: absolute;
+    top: -14px;
+    right: -10px;
+    padding: 4px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--c-accent);
+    color: var(--c-white);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    box-shadow: var(--shadow-soft);
+    animation: pop-badge 0.35s ease 0.1s both;
+  }
+  @keyframes pop-badge {
+    0% {
+      transform: scale(0) rotate(-12deg);
+      opacity: 0;
+    }
+    70% {
+      transform: scale(1.15) rotate(4deg);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1) rotate(0);
+      opacity: 1;
+    }
+  }
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;

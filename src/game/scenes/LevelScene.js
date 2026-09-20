@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { eventBridge, EV } from '../eventBridge.js';
+import { eventBridge, EV, bersihkanListenerUI } from '../eventBridge.js';
 import { setCurrentLevel, markLevelComplete, recordAssessment } from '../../services/progress.js';
 import { infoLevel } from '../sceneRegistry.js';
 import { makeButton } from '../objects/UiButton.js';
 import { WARNA } from '../../data/design.js';
+import { fadeMasuk, pindahScene } from '../objects/transisi.js';
 
 /**
  * Base class semua scene level. FASE 3 hanya menyediakan kerangka + stub isi.
@@ -25,6 +26,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   create() {
+    fadeMasuk(this);
     const info = infoLevel(this.levelId);
     setCurrentLevel(this.levelId);
 
@@ -41,9 +43,12 @@ export class LevelScene extends Phaser.Scene {
     }
 
     // tombol "‹ Menu" di HUD (Svelte) mengirim event ini
-    const back = () => this.scene.start('Menu');
+    const back = () => pindahScene(this, 'Menu');
     eventBridge.once(EV.UI_BACK_TO_MENU, back);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => eventBridge.off(EV.UI_BACK_TO_MENU, back));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      eventBridge.off(EV.UI_BACK_TO_MENU, back);
+      bersihkanListenerUI(); // jangan biarkan handler level ini hidup di scene berikutnya
+    });
 
     this.buildLevel(info);
   }
@@ -82,9 +87,9 @@ export class LevelScene extends Phaser.Scene {
     }
     const { nextLevel, selesaiSemua } = await markLevelComplete(this.levelId);
     if (selesaiSemua || !nextLevel) {
-      this.scene.start('Ending');
+      pindahScene(this, 'Ending');
     } else {
-      this.scene.start(infoLevel(nextLevel)?.sceneKey ?? 'Ending');
+      pindahScene(this, infoLevel(nextLevel)?.sceneKey ?? 'Ending');
     }
   }
 }

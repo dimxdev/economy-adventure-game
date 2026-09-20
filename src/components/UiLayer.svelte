@@ -12,6 +12,11 @@
   import MateriPanel from './MateriPanel.svelte';
   import FeedbackModal from './FeedbackModal.svelte';
   import QuizPanel from './QuizPanel.svelte';
+  import MultiQuizPanel from './MultiQuizPanel.svelte';
+  import TtsPanel from './TtsPanel.svelte';
+  import ReflectionPanel from './ReflectionPanel.svelte';
+  import RingkasanPanel from './RingkasanPanel.svelte';
+  import KonfirmasiDialog from './KonfirmasiDialog.svelte';
 
   onMount(() => {
     /** Scene berganti → atur visibilitas HUD, bersihkan modal sisa. */
@@ -33,6 +38,19 @@
     const onMateri = (d) => (ui.materi = d);
     const onFeedback = (d) => (ui.feedback = d);
     const onQuiz = (d) => (ui.quiz = d);
+    const onMultiQuiz = (d) => (ui.multiQuiz = d);
+    const onTts = (d) => (ui.tts = d);
+    const onReflection = (d) => (ui.reflection = d);
+    const onRingkasan = (d) => (ui.ringkasan = d);
+    const onKonfirmasi = (d) => (ui.konfirmasi = d);
+    // Poin bisa tiba SEBELUM atau SESUDAH feedback benar tampil (tergantung level),
+    // jadi disimpan sebentar lalu kedaluwarsa sendiri kalau tidak terpakai.
+    let poinTimer;
+    const onPoin = (d) => {
+      ui.poinBaru = d.poin;
+      clearTimeout(poinTimer);
+      poinTimer = setTimeout(() => (ui.poinBaru = null), 3500);
+    };
 
     eventBridge.on(EV.SCENE_CHANGED, onScene);
     eventBridge.on(EV.LEVEL_PROGRESS, onProgress);
@@ -40,6 +58,12 @@
     eventBridge.on(EV.SHOW_MATERI, onMateri);
     eventBridge.on(EV.SHOW_FEEDBACK, onFeedback);
     eventBridge.on(EV.SHOW_QUIZ, onQuiz);
+    eventBridge.on(EV.SHOW_MULTIQUIZ, onMultiQuiz);
+    eventBridge.on(EV.SHOW_TTS, onTts);
+    eventBridge.on(EV.SHOW_REFLECTION, onReflection);
+    eventBridge.on(EV.SHOW_RINGKASAN, onRingkasan);
+    eventBridge.on(EV.SHOW_KONFIRMASI, onKonfirmasi);
+    eventBridge.on(EV.POIN_DIDAPAT, onPoin);
 
     return () => {
       eventBridge.off(EV.SCENE_CHANGED, onScene);
@@ -48,6 +72,13 @@
       eventBridge.off(EV.SHOW_MATERI, onMateri);
       eventBridge.off(EV.SHOW_FEEDBACK, onFeedback);
       eventBridge.off(EV.SHOW_QUIZ, onQuiz);
+      eventBridge.off(EV.SHOW_MULTIQUIZ, onMultiQuiz);
+      eventBridge.off(EV.SHOW_TTS, onTts);
+      eventBridge.off(EV.SHOW_REFLECTION, onReflection);
+      eventBridge.off(EV.SHOW_RINGKASAN, onRingkasan);
+      eventBridge.off(EV.SHOW_KONFIRMASI, onKonfirmasi);
+      eventBridge.off(EV.POIN_DIDAPAT, onPoin);
+      clearTimeout(poinTimer);
     };
   });
 </script>
@@ -57,7 +88,12 @@
   <DialogBox />
   <MateriPanel />
   <QuizPanel />
+  <MultiQuizPanel />
+  <TtsPanel />
+  <ReflectionPanel />
+  <RingkasanPanel />
   <FeedbackModal />
+  <KonfirmasiDialog />
 </div>
 
 <style>

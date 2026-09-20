@@ -2,6 +2,7 @@ import { db } from './db.js';
 import { daftarLevelId, levelBerikutnya, levelPertamaBelumSelesai } from '../game/sceneRegistry.js';
 import { LEVEL_AKTIF } from '../data/levels.js';
 import { SEMUA_INDIKATOR } from '../data/indikator.js';
+import { eventBridge, EV } from '../game/eventBridge.js';
 
 /**
  * services/progress.js — SATU-SATUNYA pintu ke penyimpanan progress.
@@ -138,9 +139,11 @@ export async function catatJawaban(idSoal, { level, indikator, benar, refleksi }
   let poinDiperoleh = existing?.poinDiperoleh ?? 0;
   let benarAkhir = existing?.benarAkhir ?? false;
 
+  let poinBaru = 0;
   if (benar && !benarAkhir) {
     poinDiperoleh = jumlahPercobaan === 1 ? 10 : 5;
     benarAkhir = true;
+    poinBaru = poinDiperoleh;
   }
 
   await db.soalHasil.put({
@@ -154,26 +157,66 @@ export async function catatJawaban(idSoal, { level, indikator, benar, refleksi }
     updatedAt: Date.now(),
   });
 
+  // badge "+N Poin" di feedback benar (DESIGN.md §11.4) — hanya saat poin BARU didapat;
+  // 0 poin (salah) sengaja tidak menampilkan apa pun
+  if (poinBaru > 0) eventBridge.emit(EV.POIN_DIDAPAT, { poin: poinBaru });
+
   return { jumlahPercobaan, poinDiperoleh, benarAkhir };
 }
 
 /**
- * Rekap skor — dipakai layar ending (FASE 11): total + breakdown per indikator.
- * @returns {Promise<{ totalSkor: number, skorPerIndikator: Record<string, number> }>}
+ * Simpan/update teks refleksi bebas untuk soal hybrid yang SUDAH tercatat via
+ * catatJawaban(). TIDAK menyentuh jumlahPercobaan/poinDiperoleh (PROJECT.md §5.3
+ * — refleksi bebas tidak memengaruhi poin), jadi jangan panggil catatJawaban()
+ * lagi hanya untuk menyimpan refleksi.
+ */
+export async function simpanRefleksi(idSoal, teks) {
+  await db.soalHasil.update(idSoal, { refleksi: teks });
+}
+
+/** Poin maksimum per soal (benar di percobaan pertama) — PROJECT.md §5.2. */
+export const POIN_MAKS = 10;
+
+/**
+ * Rekap skor — dipakai layar ending (FASE 11): total + breakdown per indikator,
+ * plus nilai maksimum (jumlah soal tercatat × POIN_MAKS) supaya bisa ditampilkan
+ * sebagai "skor / maks" dan persentase.
+ * @returns {Promise<{
+ *   totalSkor: number, maksTotal: number,
+ *   skorPerIndikator: Record<string, number>,
+ *   maksPerIndikator: Record<string, number>,
+ * }>}
  */
 export async function getSkorSummary() {
   const rows = await db.soalHasil.toArray();
   const skorPerIndikator = Object.fromEntries(SEMUA_INDIKATOR.map((k) => [k, 0]));
+  const maksPerIndikator = Object.fromEntries(SEMUA_INDIKATOR.map((k) => [k, 0]));
   let totalSkor = 0;
+  let maksTotal = 0;
 
   for (const r of rows) {
     totalSkor += r.poinDiperoleh ?? 0;
+    maksTotal += POIN_MAKS;
     if (r.indikator) {
       skorPerIndikator[r.indikator] = (skorPerIndikator[r.indikator] ?? 0) + (r.poinDiperoleh ?? 0);
+      maksPerIndikator[r.indikator] = (maksPerIndikator[r.indikator] ?? 0) + POIN_MAKS;
     }
   }
 
-  return { totalSkor, skorPerIndikator };
+  return { totalSkor, maksTotal, skorPerIndikator, maksPerIndikator };
+}
+
+/**
+ * Semua catatan refleksi bebas yang terisi — untuk direview guru/orang tua
+ * di layar ending (PROJECT.md §5.3). Tidak dipakai untuk skor.
+ * @returns {Promise<Array<{ idSoal: string, level: string, refleksi: string }>>}
+ */
+export async function getRefleksiList() {
+  const rows = await db.soalHasil.toArray();
+  return rows
+    .filter((r) => r.refleksi && r.refleksi.trim())
+    .sort((a, b) => a.idSoal.localeCompare(b.idSoal))
+    .map((r) => ({ idSoal: r.idSoal, level: r.level, refleksi: r.refleksi }));
 }
 
 // --- Reset ---------------------------------------------------------------

@@ -29,6 +29,7 @@
     border: none;
     border-radius: var(--radius-pill);
     padding: 0.6em 1.4em;
+    min-height: 44px; /* hit-area nyaman untuk jari anak (DESIGN.md §10) */
     cursor: pointer;
     box-shadow: var(--shadow-btn);
     transition: transform 0.08s ease, filter 0.12s ease;

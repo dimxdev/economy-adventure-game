@@ -22,6 +22,24 @@ export const ui = $state({
 
   /** Soal pilihan ganda aktif — { idSoal, penanya?, pertanyaan, opsi: [{id, teks, benar, feedback?}], feedbackBenar?, feedbackSalah? } atau null. */
   quiz: null,
+
+  /** Soal pilihan ganda MULTI-select aktif — { idSoal, pertanyaan, opsi: [{id, teks, benar}], feedbackBenar, feedbackSalah } atau null. */
+  multiQuiz: null,
+
+  /** Soal TTS aktif — { idSoal, rows, cols, words: [{id, nomor, arah, row, col, jawaban, definisi}], feedbackBenar?, feedbackSalah? } atau null. */
+  tts: null,
+
+  /** Kolom refleksi bebas aktif (soal hybrid) — { idSoal, judul?, pertanyaan?, placeholder? } atau null. */
+  reflection: null,
+
+  /** Ringkasan akhir game — { totalSkor, maksTotal, persen, bintang, pesan, perIndikator: [{key,label,skor,maks}], refleksi: [{judul,refleksi}] } atau null. */
+  ringkasan: null,
+
+  /** Poin yang baru didapat untuk feedback benar yang sedang tampil (badge "+N Poin") atau null. */
+  poinBaru: null,
+
+  /** Dialog konfirmasi ya/batal — { pesan, ya?, batal? } atau null. */
+  konfirmasi: null,
 });
 
 /** Reset semua overlay (dipakai saat pindah scene). */
@@ -30,4 +48,10 @@ export function resetOverlay() {
   ui.materi = null;
   ui.feedback = null;
   ui.quiz = null;
+  ui.multiQuiz = null;
+  ui.tts = null;
+  ui.reflection = null;
+  ui.ringkasan = null;
+  ui.poinBaru = null;
+  ui.konfirmasi = null;
 }

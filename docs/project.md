@@ -61,7 +61,7 @@
 
 ## 4. Struktur Level
 
-> Game punya total **7 level**, dan sekarang **semua sudah punya detail lengkap dari klien** (sebelumnya hanya Level 1-4 lengkap, Level 5 & 6 masih TBD — sudah tidak berlaku). Level 7 baru sama sekali (level integrasi). Urutan pengembangan tetap mengerjakan Level 1-6 dulu; **Level 7 dikerjakan paling akhir** karena me-reuse mekanik & asset level-level sebelumnya (lihat §10 & TASK.md).
+> Game punya total **7 level**, dan sekarang **semua sudah punya detail lengkap dari klien** (sebelumnya hanya Level 1-4 lengkap, Level 5 & 6 masih TBD — sudah tidak berlaku). Level 7 baru sama sekali (level integrasi). Urutan pengembangan tetap mengerjakan Level 1-6 dulu; **Level 7 dikerjakan paling akhir** karena me-reuse mekanik & asset level-level sebelumnya (lihat §11 & TASK.md).
 
 ### Halaman Awal (Main Menu)
 - Judul "Economy Adventure", tombol **Mulai**
@@ -206,7 +206,7 @@ Zara: *"Setelah semua bahan dan alat terkumpul, kita lanjutkan ke proses pembuat
 - **Refleksi bebas (opsional).**
 
 ### Level 7 — Misi Akhir ("Selamatkan Festival Produk Lokal!")
-*(Level BARU — belum pernah direncanakan sebelumnya. Level integrasi/kulminasi, dikerjakan PALING TERAKHIR — lihat §10.)*
+*(Level BARU — belum pernah direncanakan sebelumnya. Level integrasi/kulminasi, dikerjakan PALING TERAKHIR — lihat §11.)*
 
 **Cerita:** *"Festival akan dimulai! Semua kegiatan ekonomi harus berjalan dengan baik. Bantu Zara memastikan produksi, distribusi, dan konsumsi berjalan dengan tepat."* Skenario contoh: *"Festival membutuhkan 100 roti."*
 
@@ -339,9 +339,9 @@ public/
     ├── level2/        # kartu_klasifikasi_*, tts_*
     ├── level3/        # bahan_*, alat_*, jebakan_* (bawang/jeruk/minyak, alat pembakaran/kompor/katel/blender), proses_*
     ├── level4/        # distribusi_*
-    ├── level5/        # (baru) detektif_*, kasus_*
-    ├── level6/        # (baru) pasar_barang_*
-    ├── level7/        # (baru — kemungkinan besar reuse asset level 1-6, minim asset baru)
+    ├── level5/        # (baru) icon_tandatanya_* — reuse distribusi_* dari level4/ untuk kasus jalur
+    ├── level6/        # (baru) barang_* (beras/roti/sayuran/airminum/sepatu/buku/mainan)
+    ├── level7/        # tidak ada file baru — full reuse level3/ + level4/ + karakter_ani
     └── audio/         # sfx_*, bgm_* (jika dipakai)
 ```
 Struktur folder ini sinkron dengan struktur folder Google Drive "Economy Adventure - Asset Bank" — jadi saat asset final diterima, tinggal disalin ke folder yang namanya paralel.
@@ -349,13 +349,15 @@ Struktur folder ini sinkron dengan struktur folder Google Drive "Economy Adventu
 **Konvensi penamaan file asset:**
 - Karakter: `karakter_<nama>_<pose>.png` (mis. `karakter_zara_idle.png`, `karakter_pakali_idle.png`)
 - UI: `ui_<jenis>_<nama>.png` (mis. `ui_tombol_mulai.png`, `ui_badgepoin_plus10.png`)
-- Kartu klasifikasi Level 2: `kartu_klasifikasi_<nama>.png`
+- Kartu aktivitas Level 2: `kartu_aktivitas_<nama>.png`; TTS: `tts_<nama>.png`
 - Bahan/alat Level 3 (**daftar jebakan sudah direvisi**, lihat §4 Level 3): `bahan_<nama>.png`, `alat_<nama>.png`, jebakan `jebakan_<nama>.png` (mis. `jebakan_bawang.png`, `jebakan_katel.png`)
 - Kartu proses Level 3: `proses_<nama>.png`
-- Ikon kategori: `icon_kategori_<nama>.png`
-- Ikon distribusi Level 4: `distribusi_<nama>.png`
+- Ikon kategori (Level 2): `icon_kategori_<nama>.png`
+- Ikon distribusi Level 4 (& reuse Level 5/7): `distribusi_<nama>.png`; ikon pendukung Level 5: `icon_tandatanya.png`
 - Barang Level 6: `barang_<nama>.png`
 - Background: `bg_level<n>_<nama>.png/webp`
+
+Daftar lengkap tiap file (nama persis, per-level, status reuse) ada di **§10 Asset Manifest** — jadikan itu acuan utama saat menulis kode, bagian ini hanya pola penamaan umum.
 
 **Catatan reuse:**
 - Petani & pedagang di Level 1 memakai ulang `karakter_paktono_fullbody.png` & `karakter_businta_fullbody.png`.
@@ -364,7 +366,212 @@ Struktur folder ini sinkron dengan struktur folder Google Drive "Economy Adventu
 
 ---
 
-## 10. Ruang Lingkup Pengembangan Saat Ini
+## 10. Asset Manifest
+
+> Daftar **lengkap** semua file asset yang akan ada di project — nama file, path, dan reuse-nya persis seperti ini. Dipakai sebagai referensi persis saat menulis kode preload/load asset di Phaser (`src/data/assets.js`, `PreloadScene`), supaya tidak menebak-nebak nama key/path.
+>
+> Status **✅ Reuse** = file itu TIDAK di-load ulang sebagai asset terpisah — di kode, panggil langsung path aslinya (biasanya di `characters/`) dengan key yang sama, jangan duplikat file. Status **🆕 Baru** = file unik yang cuma dipakai di konteks tersebut. Semua karakter/item/UI adalah PNG transparan (atau WebP transparan); semua background WebP (fallback PNG/JPG) — lihat §9 untuk aturan format lengkap.
+>
+> **Kalau sebagian file belum ada** di `public/assets/` (karena masih digenerate tim) — kode HARUS tetap jalan pakai placeholder sederhana (kotak warna + label teks nama asset) untuk file yang belum ada, supaya development tidak terhambat. Tandai di komentar kode bagian yang masih placeholder. *(Sudah jadi praktik baku sejak FASE 0-3 lewat `src/game/objects/placeholder.js` — lanjutkan pola yang sama untuk semua asset baru di manifest ini.)*
+
+### 10.1 `public/assets/characters/`
+
+| File | Deskripsi |
+|---|---|
+| `karakter_zara_idle.png` | Zara pose berdiri netral |
+| `karakter_zara_talking.png` | Zara sedang bicara (dialog) |
+| `karakter_zara_pointing.png` | Zara menunjuk (instruksi) |
+| `karakter_zara_happy.png` | Zara gembira (feedback benar) |
+| `karakter_zara_thinking.png` | Zara berpikir |
+| `karakter_paktono_portrait.png` | Pak Tono (petani) — dialog |
+| `karakter_paktono_fullbody.png` | Pak Tono — dipakai juga sebagai objek klik di Level 1 |
+| `karakter_businta_portrait.png` | Bu Sinta (pedagang) — dialog |
+| `karakter_businta_fullbody.png` | Bu Sinta — dipakai juga sebagai objek klik di Level 1 |
+| `karakter_pakbudi_portrait.png` | Pak Budi (toko roti) — dialog, Level 3 |
+| `karakter_pakbudi_fullbody.png` | Pak Budi — tampil di scene Level 3 |
+| `karakter_pakbudi_happy.png` | Pak Budi gembira — akhir Level 3 |
+| `karakter_pakdimas_portrait.png` | Pak Dimas (distribusi) — dialog, Level 4 |
+| `karakter_pakdimas_fullbody.png` | Pak Dimas — tampil di scene Level 4 |
+| `karakter_pakdimas_happy.png` | Pak Dimas gembira — akhir Level 4 |
+| `karakter_pakali_portrait.png` | Pak Ali (ketua pelaksana festival) — dialog, Level 1 & narasi Halaman Awal |
+| `karakter_pakali_fullbody.png` | Pak Ali — tampil di scene Level 1 |
+| `karakter_pakrudi_portrait.png` | Pak Rudi (kurir) — dialog, Level 1 |
+| `karakter_pakrudi_fullbody.png` | Pak Rudi — dipakai juga sebagai objek klik di Level 1 (mewakili distribusi, Indikator 2) |
+| `karakter_ani_portrait.png` | Ani (pembeli) — dialog, Level 1 |
+| `karakter_ani_fullbody.png` | Ani — dipakai juga sebagai objek klik di Level 1 (mewakili konsumsi, Indikator 2), direferensikan juga sebagai basis visual kartu Level 2 |
+
+**Total: 20 file karakter.**
+
+### 10.2 `public/assets/ui/`
+
+| File | Deskripsi |
+|---|---|
+| `ui_tombol_mulai.png` | Tombol "Mulai" |
+| `ui_tombol_lanjut.png` | Tombol "Lanjut" |
+| `ui_tombol_ulangi.png` | Tombol "Ulangi" |
+| `ui_tombol_kembalimenu.png` | Tombol "Kembali ke Menu" |
+| `ui_icon_bintang.png` | Icon reward jawaban benar |
+| `ui_icon_silang.png` | Icon feedback jawaban salah |
+| `ui_frame_dialog.png` | Frame kotak dialog karakter |
+| `ui_frame_materi.png` | Frame panel materi/penjelasan |
+| `ui_frame_feedback.png` | Frame pesan feedback benar/salah |
+| `ui_progressbar_base.png` | Progress bar kosong |
+| `ui_progressbar_fill.png` | Progress bar terisi |
+| `ui_icon_levelmarker.png` | Penanda posisi level di progress bar |
+
+**Total: 12 file UI dasar.** Catatan: belum ada asset khusus badge skor ("+10 poin", "+5 poin" — DESIGN.md §11.4); perlu ditambahkan ke Google Drive folder `00_Umum > UI Kit` terpisah nanti. Untuk sementara, badge skor diimplementasikan sebagai teks + `ui_icon_bintang.png` yang sudah ada, tanpa menunggu asset baru.
+
+### 10.3 `public/assets/backgrounds/`
+
+| File | Deskripsi |
+|---|---|
+| `bg_level1_desa.webp` | Background Level 1 — desa (tanpa truk/pabrik) |
+| `bg_level2_festival.webp` | Background Level 2 — persiapan festival |
+| `bg_level3_dapur.webp` | Background Level 3 — dapur toko roti |
+| `bg_level4_petadistribusi.webp` | Background Level 4 — peta/jalur distribusi |
+| `bg_level5_investigasi.webp` | Background Level 5 — ruang investigasi |
+| `bg_level6_pasar.webp` | Background Level 6 — pasar tradisional |
+| `bg_level7_festivalselesai.webp` | *(opsional)* Background Level 7 — festival yang sudah jadi. Boleh di-skip untuk versi awal, gunakan background lama sebagai fallback jika belum ada |
+
+**Total: 6 file wajib + 1 opsional.**
+
+### 10.4 `public/assets/level1/`
+
+**Tidak ada file di folder ini.** Level 1 sepenuhnya reuse dari `characters/`:
+
+| Tokoh di Level 1 | Asset yang dipakai |
+|---|---|
+| Petani | `characters/karakter_paktono_fullbody.png` |
+| Pedagang | `characters/karakter_businta_fullbody.png` |
+| Kurir | `characters/karakter_pakrudi_fullbody.png` |
+| Pembeli | `characters/karakter_ani_fullbody.png` |
+
+Jangan buat folder `level1/` kosong di kode kalau tidak perlu — cukup referensikan langsung ke `characters/`.
+
+### 10.5 `public/assets/level2/`
+
+| File | Deskripsi |
+|---|---|
+| `tts_grid_kosong.png` | *(opsional)* bingkai dekoratif TTS — grid TTS sendiri sebaiknya dibuat di kode (HTML/CSS grid interaktif — DESIGN.md §11.1), bukan gambar statis |
+| `kartu_aktivitas_petanipadi.png` | Kartu klasifikasi — kategori Produksi |
+| `kartu_aktivitas_pabrikroti.png` | Kartu klasifikasi — kategori Produksi |
+| `kartu_aktivitas_kurirmengantar.png` | Kartu klasifikasi — kategori Distribusi |
+| `kartu_aktivitas_pedagangmenyalur.png` | Kartu klasifikasi — kategori Distribusi |
+| `kartu_aktivitas_ibumembeliberas.png` | Kartu klasifikasi — kategori Konsumsi |
+| `kartu_aktivitas_anakmemakanroti.png` | Kartu klasifikasi — kategori Konsumsi |
+| `icon_kategori_produksi.png` | Target drop kategori Produksi (hijau) |
+| `icon_kategori_distribusi.png` | Target drop kategori Distribusi (oranye) |
+| `icon_kategori_konsumsi.png` | Target drop kategori Konsumsi (biru) |
+
+**Total: 9 file wajib + 1 opsional.** Catatan: folder ikon kategori sebelumnya ada di rencana Level 1 — sekarang sudah dipindah ke Level 2, pastikan path asset di kode juga ikut (`level2/icon_kategori_*.png`, **BUKAN** `level1/icon_kategori_*.png`).
+
+### 10.6 `public/assets/level3/`
+
+| File | Deskripsi | Status |
+|---|---|---|
+| `bahan_tepung.png` | Bahan benar | 🆕 |
+| `bahan_ragi.png` | Bahan benar | 🆕 |
+| `bahan_air.png` | Bahan benar | 🆕 |
+| `bahan_gula.png` | Bahan benar | 🆕 |
+| `bahan_garam.png` | Bahan benar | 🆕 |
+| `bahan_telur.png` | Bahan benar | 🆕 |
+| `bahan_mentega.png` | Bahan benar | 🆕 |
+| `jebakan_bawang.png` | Bahan jebakan | 🆕 |
+| `jebakan_jeruk.png` | Bahan jebakan | 🆕 |
+| `jebakan_minyak.png` | Bahan jebakan | 🆕 |
+| `alat_oven.png` | Alat benar | 🆕 |
+| `alat_mixer.png` | Alat benar | 🆕 |
+| `alat_wadah.png` | Alat benar (dulu bernama "baskom", sudah diganti) | 🆕 |
+| `alat_timbangan.png` | Alat benar | 🆕 |
+| `alat_loyang.png` | Alat benar | 🆕 |
+| `alat_sendok.png` | Alat benar | 🆕 |
+| `jebakan_alatpembakaran.png` | Alat jebakan | 🆕 |
+| `jebakan_kompor.png` | Alat jebakan | 🆕 |
+| `jebakan_katel.png` | Alat jebakan | 🆕 |
+| `jebakan_blender.png` | Alat jebakan | 🆕 |
+| `proses_campurbahan.png` | Kartu urutan proses #1 | 🆕 |
+| `proses_ulenadonan.png` | Kartu urutan proses #2 | 🆕 |
+| `proses_panggang.png` | Kartu urutan proses #3 | 🆕 |
+| `proses_adonanmatang.png` | Kartu urutan proses #4 | 🆕 |
+| `proses_kemasan.png` | Kartu urutan proses #5 | 🆕 |
+
+**Total: 25 file.** ⚠️ **Penting** — jebakan LAMA yang mungkin sudah pernah dibuat sebelumnya (`jebakan_bola.png`, `jebakan_sepatu.png`, `jebakan_buku.png`, `jebakan_mainan.png`, `jebakan_tisu.png`, `jebakan_wajan.png`, `jebakan_pancingan.png`, `jebakan_helm.png`) **sudah tidak dipakai** di Level 3 — kalau ada di kode/data lama, hapus referensinya. `jebakan_sepatu.png`, `jebakan_buku.png`, `jebakan_mainan.png` dipakai ulang di Level 6 (path-nya pindah ke `level6/barang_*.png` — lihat §10.9).
+
+### 10.7 `public/assets/level4/`
+
+| File | Deskripsi |
+|---|---|
+| `distribusi_petani.png` | Tahap jalur Beras #1 |
+| `distribusi_penggilinganpadi.png` | Tahap jalur Beras #2 |
+| `distribusi_distributor.png` | Tahap jalur Beras #3 / Roti #2 (dipakai di 2 jalur) |
+| `distribusi_pasar.png` | Tahap jalur Beras #4 |
+| `distribusi_konsumen.png` | Tahap jalur Beras #5 / Roti #4 (dipakai di 2 jalur) |
+| `distribusi_pabrik.png` | Tahap jalur Roti #1 |
+| `distribusi_toko.png` | Tahap jalur Roti #3 |
+
+**Total: 7 file** (2 di antaranya dipakai ulang lintas jalur produk).
+
+### 10.8 `public/assets/level5/` *(folder baru)*
+
+| File | Deskripsi |
+|---|---|
+| `icon_tandatanya.png` | Penanda tahap yang hilang/belum lengkap di kasus jalur bermasalah |
+
+Level 5 juga **reuse** semua 7 file di `level4/distribusi_*.png` untuk menampilkan kasus jalur (Kasus 1: "Petani → Konsumen", Kasus 2: "Pabrik → Konsumen", dengan tahap di antaranya diganti `icon_tandatanya.png`).
+
+**Total: 1 file baru + reuse dari `level4/`.**
+
+### 10.9 `public/assets/level6/` *(folder baru)*
+
+| File | Deskripsi | Status |
+|---|---|---|
+| `barang_beras.png` | Barang di pasar — makanan (benar) | 🆕 |
+| `barang_roti.png` | Barang di pasar — makanan (benar) | 🆕 |
+| `barang_sayuran.png` | Barang di pasar — makanan (benar) | 🆕 |
+| `barang_airminum.png` | Barang di pasar — makanan (benar) | 🆕 |
+| `barang_sepatu.png` | Barang di pasar — bukan makanan (jebakan) | ♻️ reuse dari eks-jebakan Level 3 lama, atau generate baru dengan prompt yang sama |
+| `barang_buku.png` | Barang di pasar — bukan makanan (jebakan) | ♻️ reuse dari eks-jebakan Level 3 lama, atau generate baru |
+| `barang_mainan.png` | Barang di pasar — bukan makanan (jebakan) | ♻️ reuse dari eks-jebakan Level 3 lama, atau generate baru |
+
+**Total: 7 file** (4 baru, 3 kemungkinan reuse).
+
+### 10.10 `public/assets/level7/`
+
+**Tidak ada file baru.** Level 7 me-reuse:
+- Semua asset di `level3/` (bahan, alat, kartu proses)
+- Semua asset di `level4/` (icon tahapan distribusi)
+- `characters/karakter_ani_fullbody.png` (representasi konsumen)
+- *(Opsional)* `backgrounds/bg_level7_festivalselesai.webp` jika dibuat
+
+### 10.11 `public/assets/audio/`
+
+Belum ada file spesifik ditentukan (opsional, lihat DESIGN.md §9). Kalau ditambahkan nanti, ikuti pola nama: `sfx_klik.mp3`, `sfx_benar.mp3`, `sfx_salah.mp3`, `sfx_transisi.mp3`, `bgm_utama.mp3`.
+
+### 10.12 Ringkasan Total
+
+| Kategori | Jumlah file |
+|---|---|
+| Karakter | 20 |
+| UI Kit | 12 (+ badge skor menyusul) |
+| Background | 6 wajib + 1 opsional |
+| Level 2 (kartu & icon kategori) | 9 (+1 opsional) |
+| Level 3 (bahan, alat, proses) | 25 |
+| Level 4 (icon distribusi) | 7 |
+| Level 5 (icon pendukung) | 1 (+reuse level4) |
+| Level 6 (icon barang) | 7 (4 baru, 3 reuse) |
+| Level 7 | 0 baru (full reuse) + 1 opsional |
+| **TOTAL FILE UNIK YANG PERLU DIGENERATE** | **± 87 file** |
+
+### 10.13 Instruksi Implementasi
+
+1. Struktur folder `public/assets/` di §9 sudah mencakup `level5/`, `level6/`, `level7/` — samakan dengan manifest ini kalau ada penambahan folder baru lagi nanti.
+2. Saat menulis `PreloadScene`/manifest aset (`src/data/assets.js`), gunakan tabel di atas sebagai referensi **persis** nama key & path — jangan menebak nama file.
+3. Untuk file berstatus **✅ Reuse** (dipakai di >1 tempat, mis. Pak Tono di Level 1, atau `distribusi_distributor.png` di 2 jalur produk) — load **sekali** dengan **satu key**, render ulang key yang sama di posisi/scene berbeda. Jangan duplikat file.
+4. Untuk file yang belum di-drop ke `public/assets/` (masih digenerate tim) — kode tetap jalan dengan placeholder (lihat catatan di atas §10). Tandai di komentar kode bagian yang masih placeholder.
+
+---
+
+## 11. Ruang Lingkup Pengembangan Saat Ini
 
 **Dikerjakan sekarang:** Main Menu + **Level 1-7 lengkap** + sistem progress/resume + sistem assessment (termasuk sistem poin & hybrid guided+refleksi) + overlay orientasi.
 

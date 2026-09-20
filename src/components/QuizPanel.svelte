@@ -122,8 +122,14 @@
     transform: scale(0.99);
   }
   .actions {
+    /* menempel di dasar panel — tombol tetap terlihat di HP landscape yang pendek */
+    position: sticky;
+    bottom: calc(-1 * var(--space-lg));
     display: flex;
     justify-content: center;
-    margin-top: var(--space-lg);
+    margin: var(--space-md) calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg));
+    padding: var(--space-sm) var(--space-lg) var(--space-md);
+    background: var(--c-surface);
+    border-top: 2px solid var(--c-muted);
   }
 </style>
